@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${definition.title}">Master</title>
+	<link rel="stylesheet" th:href="@{/css/master.css}">
+	<script th:src="@{/js/master-ui.js}" defer></script>
+</head>
+<body>
+<div class="app-shell">
+	<header class="topbar">
+		<div class="topbar-inner">
+			<a class="brand" th:href="@{/master}">MocDoc HMS</a>
+			<nav class="module-nav" aria-label="HMS modules">
+				<a class="module-link active" th:href="@{/master/corporate}">Master</a>
+				<span class="module-link disabled">Administration</span>
+				<span class="module-link disabled">OPD</span>
+				<span class="module-link disabled">IPD</span>
+				<span class="module-link disabled">Billing</span>
+				<span class="module-link disabled">Report</span>
+				<span class="module-link disabled">Pharmacy</span>
+				<span class="module-link disabled">Accounts</span>
+			</nav>
+		</div>
+		<nav class="master-nav" aria-label="Master menus">
+			<a th:each="item : ${masters}"
+			   th:href="@{'/master/' + ${item.slug}}"
+			   th:classappend="${item.slug == definition.slug} ? 'active'"
+			   th:text="${item.title}">Corporate Master</a>
+		</nav>
+	</header>
+
+	<main class="content">
+		<header class="page-head">
+			<div>
+				<p>Master</p>
+				<h1 th:text="${definition.title}">Corporate Master</h1>
+			</div>
+			<button class="primary"
+					type="button"
+					hx-get="@{'/master/' + ${definition.slug} + '/new'}"
+					hx-target="#drawer"
+					hx-swap="innerHTML">
+				Add New
+			</button>
+		</header>
+
+		<div th:if="${message}" class="alert success" th:text="${message}"></div>
+		<div th:if="${error}" class="alert error" th:text="${error}"></div>
+
+		<section class="toolbar" aria-label="Record filters">
+			<input type="search"
+				   name="q"
+				   placeholder="Search code or name"
+				   th:value="${q}"
+				   th:hx-get="@{'/master/' + ${definition.slug} + '/rows'}"
+				   hx-trigger="input changed delay:300ms"
+				   hx-target="#records"
+				   hx-include="#status-filter">
+			<select id="status-filter"
+					name="status"
+					th:hx-get="@{'/master/' + ${definition.slug} + '/rows'}"
+					hx-trigger="change"
+					hx-target="#records">
+				<option value="active" th:selected="${status == 'active'}">Active</option>
+				<option value="inactive" th:selected="${status == 'inactive'}">Inactive</option>
+				<option value="all" th:selected="${status == 'all'}">All</option>
+			</select>
+			<button type="button" onclick="window.print()">Print</button>
+		</section>
+
+		<section id="records" th:replace="~{master/fragments :: rows}"></section>
+	</main>
+</div>
+<div id="drawer"></div>
+</body>
+</html>

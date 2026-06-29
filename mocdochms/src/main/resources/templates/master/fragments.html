@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="rows" class="grid-wrap" th:if="${records != null}">
+	<table class="data-grid">
+		<thead>
+		<tr>
+			<th th:each="fieldName : ${definition.gridFields}" th:text="${#strings.capitalizeWords(#strings.replace(fieldName, 'Id', ' Id'))}">Field</th>
+			<th>Updated At</th>
+			<th class="actions">Actions</th>
+		</tr>
+		</thead>
+		<tbody>
+		<tr th:if="${#lists.isEmpty(records)}">
+			<td th:colspan="${#lists.size(definition.gridFields) + 2}" class="empty">No records found</td>
+		</tr>
+		<tr th:each="record : ${records}">
+			<td th:each="fieldName : ${definition.gridFields}">
+				<span th:if="${fieldName == 'active'}" class="pill" th:classappend="${admin.read(record, fieldName)} ? 'on' : 'off'" th:text="${admin.read(record, fieldName)} ? 'Active' : 'Inactive'"></span>
+				<span th:unless="${fieldName == 'active'}" th:text="${admin.display(record, fieldName)}"></span>
+			</td>
+			<td th:text="${admin.display(record, 'updatedAt')}">-</td>
+			<td class="actions">
+				<button type="button"
+						hx-get="@{'/master/' + ${definition.slug} + '/' + ${admin.read(record, 'id')} + '/edit'}"
+						hx-target="#drawer"
+						hx-swap="innerHTML">
+					Edit
+				</button>
+				<form method="post" th:action="@{'/master/' + ${definition.slug} + '/' + ${admin.read(record, 'id')} + '/deactivate'}">
+					<button type="submit" class="danger" th:disabled="${!admin.read(record, 'active')}">Deactivate</button>
+				</form>
+			</td>
+		</tr>
+		</tbody>
+	</table>
+</section>
+
+<section th:fragment="form" class="drawer-backdrop">
+	<div class="drawer">
+		<header class="drawer-head">
+			<div>
+				<p th:text="${mode == 'create'} ? 'Create' : 'Edit'">Create</p>
+				<h2 th:text="${definition.title}">Master</h2>
+			</div>
+			<button type="button" onclick="document.getElementById('drawer').innerHTML = ''">Close</button>
+		</header>
+		<form method="post"
+			  class="master-form"
+			  th:action="${formAction}">
+			<div class="form-grid">
+				<label th:each="field : ${definition.fields}" th:classappend="${field.type.name() == 'TEXTAREA'} ? 'wide'">
+					<span>
+						<b th:text="${field.label}">Field</b>
+						<em th:if="${field.required}">*</em>
+					</span>
+					<input th:if="${field.type.name() == 'TEXT' || field.type.name() == 'NUMBER' || field.type.name() == 'DECIMAL' || field.type.name() == 'DATE'}"
+						   th:type="${field.type.name() == 'DATE'} ? 'date' : (${field.type.name() == 'NUMBER' || field.type.name() == 'DECIMAL'} ? 'number' : 'text')"
+						   th:step="${field.type.name() == 'DECIMAL'} ? '0.01' : null"
+						   th:name="${field.name}"
+						   th:value="${record == null} ? '' : ${admin.display(record, field.name)}"
+						   th:readonly="${mode == 'edit' && field.immutable}"
+						   th:required="${field.required}">
+					<select th:if="${field.type.name() == 'SELECT'}" th:name="${field.name}" th:required="${field.required}">
+						<option value="">Select</option>
+						<option th:each="option : ${field.options}" th:value="${option}" th:text="${option}" th:selected="${record != null && admin.display(record, field.name) == option}"></option>
+					</select>
+					<textarea th:if="${field.type.name() == 'TEXTAREA'}" th:name="${field.name}" rows="8" th:required="${field.required}" th:text="${record == null} ? '' : ${admin.display(record, field.name)}"></textarea>
+					<input th:if="${field.type.name() == 'BOOLEAN'}" type="hidden" th:name="${field.name}" value="false">
+					<input th:if="${field.type.name() == 'BOOLEAN'}" type="checkbox" th:name="${field.name}" value="true" th:checked="${record == null} ? true : ${admin.read(record, field.name)}">
+				</label>
+			</div>
+			<footer class="drawer-actions">
+				<button type="button" onclick="document.getElementById('drawer').innerHTML = ''">Cancel</button>
+				<button class="primary" type="submit">Save</button>
+			</footer>
+		</form>
+	</div>
+</section>
+</body>
+</html>

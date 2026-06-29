@@ -1,0 +1,9 @@
+{
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/main/resources/static/css/master.tailwind.css -o ./src/main/resources/static/css/master.css --minify",
+    "watch:css": "tailwindcss -i ./src/main/resources/static/css/master.tailwind.css -o ./src/main/resources/static/css/master.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}
